@@ -7,7 +7,7 @@ categories: technical post
 
 Normally in image processing we use 2D filters (which is 2D function) which is applied to image (which is also 2D function) to get some interesting effects like blur,edge detection,sharpening and so on.The result image is produces as sum of products of this two 2D functions.
 
-Now we can simplify this 2D filter by doing something know as filter separability. A two-dimensional filter **"S"** is said to be separable if if it can be represented as convolution of two one-dimensional filters **"V"** and **"H"** such that **S = V * H** .
+Now we can simplify this 2D filter by doing something know as filter separability. A two-dimensional filter **"S"** is said to be separable if if it can be represented as convolution of two one-dimensional filters **"V"** and **"H"** such that **S = V \* H** .
 
 Suppose we have two-dimensional Gaussian distribution with a standard deviation of 0.85.
 
@@ -18,7 +18,7 @@ h =
     0.0626    0.1250    0.0626
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-If you observe above matrix and perform some reduced row echelon operation on this matrix you will see this is matrix with rank 1. By rank one we mean that there is only one column with pivot element or in other words there is only one column and one row which are linearly independent.Matrices with rank 1 has special property that this matrices can be represented in **ROW vector*COLUMN vector** form.For example,
+If you observe above matrix and perform some reduced row echelon operation on this matrix you will see this is matrix with rank 1. By rank one we mean that there is only one column with pivot element or in other words there is only one column and one row which are linearly independent.Matrices with rank 1 has special property that this matrices can be represented in **ROW vector\*COLUMN vector** form.For example,
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 A =
     1   4   5
@@ -35,9 +35,9 @@ colomn vector= 1
                2﻿
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-Finally A can be written as A = row vector * column vector
+Finally A can be written as A = row vector \* column vector
 
-Similarly for h we have we need to find how to divide this in to simpler form.We can use **"Single Value Decomposition (SVD)"** on h and we can get **U*S*V'=h** (V' is the transpose of V). So by applying SVD on h we get following :
+Similarly for h we have we need to find how to divide this in to simpler form.We can use **"Single Value Decomposition (SVD)"** on h and we can get **U\*S\*V'=h** (V' is the transpose of V). So by applying SVD on h we get following :
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 U =
@@ -57,7 +57,7 @@ V =
 
 ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
-If you observe decomposed matrices we again see "S" which is rank 1 matrix hence, we can again decompose it into simpler form. We can do **s1*s2=S**. Initially we had U*S*V'=h . So now we have (U*s1) * (s2*V')=h. Thus we are reaching close to our goal of representing h in form of **h = h1 * h2** where, **h1** and **h2** are one-dimensional.
+If you observe decomposed matrices we again see "S" which is rank 1 matrix hence, we can again decompose it into simpler form. We can do **s1\*s2=S**. Initially we had U\*S\*V'=h . So now we have (U\*s1) \* (s2\*V')=h. Thus we are reaching close to our goal of representing h in form of **h = h1 \* h2** where, **h1** and **h2** are one-dimensional.
 
 Now to divide **S** we can again chose SVD but as it is very simple matrix so , we can use square root to divide **S** as follows
 
