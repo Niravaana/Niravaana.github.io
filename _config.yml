@@ -1,0 +1,7 @@
+title: Paritosh Kulkarni
+description: Notes on graphics and low-level programming
+url: https://niravaana.github.io
+theme: minima
+markdown: kramdown
+kramdown:
+  input: GFM
