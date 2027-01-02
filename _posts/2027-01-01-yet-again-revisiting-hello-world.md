@@ -234,3 +234,105 @@ The second command boots it:
 And here is the result:
 
 ![QEMU window showing Hello World! after booting from floppy]({{ site.url }}/assets/hello-world-qemu.png){:class="img-responsive"}
+
+## Bonus: A Nostalgic Run Down Memory Lane
+
+Segments and offsets weren't only for assembly programmers. In 16-bit DOS days, C programmers met them as **near** and **far** pointers. These qualifiers were compiler-specific extensions, not ISO C keywords.
+
+### Near pointers: offset only
+
+```c
+int near *ptr;
+```
+
+A near pointer typically took **2 bytes** and stored only an offset. For a data access, the CPU used whatever was already in `DS`.
+
+Suppose `DS = 0x2000` and `ptr` holds `0x1234`. In assembly, `int value = *ptr;` looks conceptually like this:
+
+```nasm
+mov bx, [ptr]       ; load the 16-bit offset held in the pointer variable
+mov ax, [bx]        ; read a 16-bit integer at DS:BX
+```
+
+The read happens at `0x2000 x 16 + 0x1234 = 0x21234`. The pointer itself never stored the segment.
+
+### Far pointers: segment and offset
+
+```c
+int far *ptr;
+```
+
+A traditional 16:16 far pointer took **4 bytes**: a 16-bit offset plus a 16-bit segment. If it holds `3000:1234`, the compiler could generate something like:
+
+```nasm
+les bx, [ptr]       ; BX = offset, ES = segment
+mov ax, [es:bx]     ; read a 16-bit integer at ES:BX
+```
+
+The read happens at `0x3000 x 16 + 0x1234 = 0x31234`. `LES` loads the offset and segment together, and the `es:` prefix overrides the usual `DS` segment.
+
+In little-endian memory, the offset comes first:
+
+| Byte | Value | Meaning |
+| --- | --- | --- |
+| 0 | `34` | Offset, low byte |
+| 1 | `12` | Offset, high byte |
+| 2 | `00` | Segment, low byte |
+| 3 | `30` | Segment, high byte |
+
+### Building and inspecting far pointers
+
+Some DOS compilers provided macros for this:
+
+```c
+#include <dos.h>
+
+int far *ptr = (int far *)MK_FP(0x3000, 0x1234);   /* segment, offset */
+
+unsigned seg = FP_SEG(ptr);                        /* 0x3000 */
+unsigned off = FP_OFF(ptr);                        /* 0x1234 */
+```
+
+These are non-standard, and you won't find them in ordinary modern C compilers.
+
+### Near can't reach everything
+
+With `DS = 0x2000`, a near pointer can only reach physical addresses `0x20000` through `0x2FFFF`. To reach `0x50000`, you could use a far pointer to `5000:0000`.
+
+### Pointer arithmetic and huge pointers
+
+Incrementing a near or far `char` pointer generally changed only the offset. An offset of `0xFFFF` wraps to `0x0000` without carrying into the segment. For objects that crossed segment boundaries, compilers offered **huge pointers**, which normalised the address and handled the arithmetic:
+
+```c
+char huge *ptr;     /* historical compiler extension */
+```
+
+A caveat for C: pointer arithmetic is only defined within an array object and one past its end. Knowing the segment:offset rules doesn't make out-of-bounds arithmetic valid.
+
+### DOS memory models
+
+Compilers let you choose the default pointer types through a memory model:
+
+| Model | Code pointers | Data pointers |
+| --- | --- | --- |
+| Tiny | Near | Near |
+| Small | Near | Near |
+| Medium | Far | Near |
+| Compact | Near | Far |
+| Large | Far | Far |
+| Huge | Far | Far, with support for huge objects |
+
+These were common conventions; the details varied between compilers.
+
+### And today?
+
+Modern 32-bit and 64-bit programs typically use a flat **virtual** address space. An ordinary C pointer holds a virtual address, not a segment and offset pair:
+
+```nasm
+mov eax, [ebx]      ; 32-bit x86: EBX holds a virtual address
+mov eax, [rbx]      ; x86-64: RBX holds a virtual address
+```
+
+Page tables translate that into a physical address. Pointers are commonly 4 bytes on 32-bit x86 and 8 bytes on x86-64, though C doesn't mandate those sizes.
+
+And `long *ptr` is just a pointer to a `long` integer. It has nothing to do with long mode or far pointers.
